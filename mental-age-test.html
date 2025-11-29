@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理年龄测试</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2d3436;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --bg-gradient-1: #667eea;
+            --bg-gradient-2: #764ba2;
+            --bg-gradient-3: #f093fb;
+            --text-light: #dfe6e9;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 4px 20px rgba(0, 0, 0, 0.2);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.8;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            height: 8px;
+            margin: 30px 0;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #fff, var(--accent-light));
+            border-radius: 20px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .progress-text {
+            text-align: center;
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3));
+        }
+
+        .question-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            color: var(--primary);
+            line-height: 1.8;
+            margin-bottom: 35px;
+            font-weight: 500;
+        }
+
+        /* Options */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .option {
+            padding: 18px 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1rem;
+            color: var(--primary);
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        .option span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .option:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.15);
+        }
+
+        .option.selected {
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .option.selected::before {
+            opacity: 1;
+        }
+
+        /* Navigation */
+        .navigation {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px 30px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .btn-prev {
+            background: #f5f5f5;
+            color: var(--primary);
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.3);
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 50px 30px;
+        }
+
+        .start-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 20px 50px rgba(108, 92, 231, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .start-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .start-desc {
+            color: #636e72;
+            line-height: 1.8;
+            margin-bottom: 40px;
+        }
+
+        .btn-start {
+            padding: 18px 60px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(108, 92, 231, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 50px rgba(108, 92, 231, 0.4);
+        }
+
+        /* Result Screen */
+        .result-screen {
+            text-align: center;
+            padding: 40px 30px;
+        }
+
+        .result-age {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .result-age::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, var(--accent), var(--accent-light), var(--bg-gradient-3), var(--accent));
+            animation: rotate 3s linear infinite;
+        }
+
+        .result-age::after {
+            content: '';
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .result-age-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-age-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .result-age-label {
+            font-size: 1rem;
+            color: #636e72;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .result-category {
+            display: inline-block;
+            padding: 8px 25px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border-radius: 50px;
+            font-weight: 500;
+            margin-bottom: 25px;
+        }
+
+        .result-desc {
+            color: #636e72;
+            line-height: 2;
+            text-align: left;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 16px;
+        }
+
+        .btn-restart {
+            padding: 16px 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(108, 92, 231, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 50px rgba(108, 92, 231, 0.4);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .question-card {
+                padding: 30px 20px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .result-age-number {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🧠 心理年龄测试</h1>
+            <p>探索你内心真实的年龄<br>发现隐藏在灵魂深处的自己</p>
+        </header>
+
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText" style="display: none;"></div>
+
+        <div class="question-card" id="questionCard">
+            <!-- Start Screen -->
+            <div class="start-screen" id="startScreen">
+                <div class="start-icon">🎭</div>
+                <h2 class="start-title">准备好了解你的心理年龄吗？</h2>
+                <p class="start-desc">
+                    心理年龄不同于生理年龄，它反映了你内心的成熟程度、思维方式和处世态度。<br><br>
+                    本测试共 <strong>15 道题</strong>，请根据你的真实想法作答，不要过度思考，选择最符合直觉的选项。
+                </p>
+                <button class="btn-start" onclick="startTest()">开始测试</button>
+            </div>
+
+            <!-- Question Area -->
+            <div id="questionArea" class="hidden">
+                <div class="question-number" id="questionNumber">1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="navigation">
+                    <button class="btn btn-prev" id="prevBtn" onclick="prevQuestion()">上一题</button>
+                    <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">下一题</button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div class="result-screen hidden" id="resultScreen">
+                <div class="result-age">
+                    <div class="result-age-content">
+                        <div class="result-age-number" id="resultAge">25</div>
+                        <div class="result-age-label">岁</div>
+                    </div>
+                </div>
+                <h2 class="result-title">你的心理年龄是</h2>
+                <div class="result-category" id="resultCategory">青年期</div>
+                <div class="result-desc" id="resultDesc"></div>
+                <button class="btn-restart" onclick="restartTest()">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "当你面对一个重大决定时，你通常会：",
+                options: [
+                    { text: "立即做出决定，相信直觉", score: 1 },
+                    { text: "花几天时间权衡利弊", score: 2 },
+                    { text: "咨询亲友的意见后再决定", score: 3 },
+                    { text: "反复思考，迟迟难以下决心", score: 4 }
+                ]
+            },
+            {
+                text: "周末空闲时，你最想做的事情是：",
+                options: [
+                    { text: "去蹦迪、派对或尝试新鲜刺激的活动", score: 1 },
+                    { text: "和朋友聚会聊天、逛街购物", score: 2 },
+                    { text: "在家看书、追剧或做些安静的事", score: 3 },
+                    { text: "整理房间、规划下周的工作", score: 4 }
+                ]
+            },
+            {
+                text: "当别人批评你时，你的反应是：",
+                options: [
+                    { text: "很生气，想要反驳回去", score: 1 },
+                    { text: "表面接受，内心不服气", score: 2 },
+                    { text: "认真思考对方说的有没有道理", score: 3 },
+                    { text: "平静接受，有则改之无则加勉", score: 4 }
+                ]
+            },
+            {
+                text: "你对未来的规划是：",
+                options: [
+                    { text: "活在当下，未来的事以后再说", score: 1 },
+                    { text: "有大致方向，但没具体计划", score: 2 },
+                    { text: "有明确的3-5年规划", score: 3 },
+                    { text: "人生规划清晰，并在稳步执行", score: 4 }
+                ]
+            },
+            {
+                text: "遇到困难和挫折时，你会：",
+                options: [
+                    { text: "抱怨命运不公，觉得很委屈", score: 1 },
+                    { text: "向朋友倾诉，寻求安慰", score: 2 },
+                    { text: "分析原因，想办法解决", score: 3 },
+                    { text: "坦然接受，把它当作成长的机会", score: 4 }
+                ]
+            },
+            {
+                text: "关于存钱和理财，你的态度是：",
+                options: [
+                    { text: "想买就买，月光族没什么不好", score: 1 },
+                    { text: "偶尔会存一点，但花钱大方", score: 2 },
+                    { text: "有固定的储蓄计划", score: 3 },
+                    { text: "有完善的理财规划和投资组合", score: 4 }
+                ]
+            },
+            {
+                text: "你如何看待社交媒体上的炫耀行为：",
+                options: [
+                    { text: "羡慕，也想展示自己美好的一面", score: 1 },
+                    { text: "偶尔会被影响，但尽量不攀比", score: 2 },
+                    { text: "无所谓，每个人有自己的生活方式", score: 3 },
+                    { text: "很少关注，更在意真实的生活质量", score: 4 }
+                ]
+            },
+            {
+                text: "与父母或长辈相处时，你通常：",
+                options: [
+                    { text: "经常有冲突，觉得他们不理解我", score: 1 },
+                    { text: "保持距离，各过各的", score: 2 },
+                    { text: "主动沟通，理解他们的想法", score: 3 },
+                    { text: "感恩陪伴，珍惜相处时光", score: 4 }
+                ]
+            },
+            {
+                text: "当你需要学习新技能时：",
+                options: [
+                    { text: "三分钟热度，很难坚持下去", score: 1 },
+                    { text: "有兴趣才学，没兴趣就放弃", score: 2 },
+                    { text: "制定计划，循序渐进地学习", score: 3 },
+                    { text: "享受学习过程，终身学习是我的习惯", score: 4 }
+                ]
+            },
+            {
+                text: "对于健康和养生，你的态度是：",
+                options: [
+                    { text: "年轻就是资本，现在不用太在意", score: 1 },
+                    { text: "知道重要，但很难付诸行动", score: 2 },
+                    { text: "注意饮食和作息，适度运动", score: 3 },
+                    { text: "有系统的健康管理计划", score: 4 }
+                ]
+            },
+            {
+                text: "你怎么看待独处时光：",
+                options: [
+                    { text: "很害怕孤独，需要有人陪", score: 1 },
+                    { text: "偶尔可以，但更喜欢热闹", score: 2 },
+                    { text: "享受独处，但也需要社交", score: 3 },
+                    { text: "独处是充电和自我对话的好时机", score: 4 }
+                ]
+            },
+            {
+                text: "当朋友向你借钱时，你会：",
+                options: [
+                    { text: "不好意思拒绝，有多少借多少", score: 1 },
+                    { text: "看关系亲疏和金额大小决定", score: 2 },
+                    { text: "量力而行，坦诚说明自己的底线", score: 3 },
+                    { text: "理性分析，帮助但不过度介入", score: 4 }
+                ]
+            },
+            {
+                text: "你对\"成功\"的定义是：",
+                options: [
+                    { text: "有钱、有名、有地位", score: 1 },
+                    { text: "事业有成，生活富足", score: 2 },
+                    { text: "做自己喜欢的事，家庭幸福", score: 3 },
+                    { text: "内心平静，活出自己的价值", score: 4 }
+                ]
+            },
+            {
+                text: "面对不同意见时，你通常会：",
+                options: [
+                    { text: "坚持己见，据理力争", score: 1 },
+                    { text: "表面妥协，内心坚持自己的想法", score: 2 },
+                    { text: "尝试理解对方，求同存异", score: 3 },
+                    { text: "欣赏多元观点，保持开放心态", score: 4 }
+                ]
+            },
+            {
+                text: "回顾过去的自己，你觉得：",
+                options: [
+                    { text: "有很多遗憾和后悔的事", score: 1 },
+                    { text: "有得有失，但总体还行", score: 2 },
+                    { text: "感谢过去的经历塑造了现在的我", score: 3 },
+                    { text: "与过去和解，专注当下和未来", score: 4 }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+
+        function startTest() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('questionArea').classList.remove('hidden');
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('progressText').style.display = 'block';
+            showQuestion(0);
+        }
+
+        function showQuestion(index) {
+            const question = questions[index];
+            document.getElementById('questionNumber').textContent = index + 1;
+            document.getElementById('questionText').textContent = question.text;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, i) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option' + (answers[index] === i ? ' selected' : '');
+                optionEl.innerHTML = `<span>${option.text}</span>`;
+                optionEl.onclick = () => selectOption(i);
+                optionsContainer.appendChild(optionEl);
+            });
+
+            // Update progress
+            const progress = ((index + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `第 ${index + 1} 题 / 共 ${questions.length} 题`;
+
+            // Update buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').textContent = index === questions.length - 1 ? '查看结果' : '下一题';
+            document.getElementById('nextBtn').disabled = answers[index] === undefined;
+        }
+
+        function selectOption(optionIndex) {
+            answers[currentQuestion] = optionIndex;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === optionIndex);
+            });
+
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === undefined) return;
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                showResult();
+            }
+        }
+
+        function calculateAge() {
+            let totalScore = 0;
+            answers.forEach((answer, index) => {
+                totalScore += questions[index].options[answer].score;
+            });
+
+            // Score range: 15 (youngest) to 60 (oldest)
+            // Map to age range: 12 to 70
+            const minScore = 15;
+            const maxScore = 60;
+            const minAge = 12;
+            const maxAge = 70;
+
+            const normalizedScore = (totalScore - minScore) / (maxScore - minScore);
+            const age = Math.round(minAge + normalizedScore * (maxAge - minAge));
+
+            return Math.max(minAge, Math.min(maxAge, age));
+        }
+
+        function getCategory(age) {
+            if (age <= 18) return { name: '少年心态', emoji: '🌱' };
+            if (age <= 25) return { name: '青春活力', emoji: '✨' };
+            if (age <= 35) return { name: '成熟稳重', emoji: '🎯' };
+            if (age <= 50) return { name: '睿智从容', emoji: '🌟' };
+            return { name: '智者境界', emoji: '🏔️' };
+        }
+
+        function getDescription(age) {
+            if (age <= 18) {
+                return '你拥有一颗年轻而充满好奇的心！你对世界充满热情，喜欢尝试新鲜事物，情感丰富，有时可能会比较冲动。保持这份纯真和热情吧，但也要学会适当思考后果，让自己慢慢成长。';
+            }
+            if (age <= 25) {
+                return '你正处于心理上的黄金年龄！充满活力又不失理性，敢于追求梦想，同时也在学习承担责任。你有想法、有行动力，正是人生最有无限可能的阶段。继续保持这种积极向上的心态！';
+            }
+            if (age <= 35) {
+                return '你的心智已经相当成熟！你懂得权衡利弊，能够理性地处理问题，同时又保持着对生活的热爱。你在责任与自由之间找到了平衡，是值得信赖的人。继续沉淀，你会变得更好！';
+            }
+            if (age <= 50) {
+                return '你拥有超越年龄的睿智！丰富的人生阅历让你处事从容，不为小事所困扰。你懂得什么是真正重要的，能够给予他人智慧和温暖。你的稳重和豁达是难得的品质！';
+            }
+            return '你已达到智者的境界！你能用平和的心态看待人生的起起落落，对世事有着深刻的理解和包容。你不再执着于外在的得失，更在意内心的平静与充实。这种超然的心境是人生修行的结果！';
+        }
+
+        function showResult() {
+            document.getElementById('questionArea').classList.add('hidden');
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('progressText').style.display = 'none';
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const age = calculateAge();
+            const category = getCategory(age);
+
+            document.getElementById('resultAge').textContent = age;
+            document.getElementById('resultCategory').textContent = category.emoji + ' ' + category.name;
+            document.getElementById('resultDesc').textContent = getDescription(age);
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
